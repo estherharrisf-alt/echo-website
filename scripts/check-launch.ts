@@ -10,6 +10,14 @@ const blocks = [
   !process.env.NEXT_PUBLIC_SITE_URL && "NEXT_PUBLIC_SITE_URL is empty",
   ...deliveryProblems().map((p) => `Enquiries are not emailed yet: ${p}`),
 ].filter(Boolean);
+/** Not blockers: these stay hidden on the live site until Echo supplies them. */
+const hidden = [
+  !company.clearingConfirmed && "Clearing and forwarding: Echo has not confirmed the service or the wording (clearingConfirmed)",
+  !company.leaders.length && "Leadership page: no names yet (leaders)",
+  !company.profile && "Company profile download: no PDF yet (profile)",
+  !company.liberianOwned && "\"Liberian-owned\" on the About page: not confirmed (liberianOwned)",
+].filter(Boolean);
+if (hidden.length) console.log(`Hidden on the live site for now (src/company.ts):\n${hidden.map((h) => `- ${h}`).join("\n")}\n`);
 if (blocks.length) {
   console.log(`Not ready to launch. ${blocks.length} to fix:\n${blocks.map((b) => `- ${b}`).join("\n")}`);
   process.exit(1);

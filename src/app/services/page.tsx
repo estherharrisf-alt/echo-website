@@ -4,7 +4,7 @@ import { AskBand, PageHead, Photo } from "@/components/ui";
 import { services } from "@/content";
 import { quoteLink } from "@/lib/enquiry";
 
-export const metadata: Metadata = { title: "Services", description: "Planning, earthworks, building construction, civil works, renovation and site supervision in Liberia.", alternates: { canonical: "/services" } };
+export const metadata: Metadata = { title: "Construction services", description: "Planning, earthworks, building construction, civil works, renovation and site supervision in Liberia.", alternates: { canonical: "/services" } };
 
 export default function Services() {
   return (

@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
 import { AskBand, PageHead } from "@/components/ui";
-import { projects } from "@/content";
+import { company, projects } from "@/content";
 import { quoteLink } from "@/lib/enquiry";
 
 export const metadata: Metadata = { title: "Projects", description: "Construction projects by Echo Group of Companies.", alternates: { canonical: "/projects" } };
@@ -34,6 +34,7 @@ export default function Projects() {
           <p>Photographs of the work itself, a verified description, and the details you need to judge whether our experience fits your job.</p>
           <p>Need this information now, for a tender or a shortlist? Ask us for relevant experience and capability information directly.</p>
           <Link className="btn" prefetch={false} href={quoteLink({ type: "other", message: "Please send your relevant experience and capability information.\n" })}>Request capability information</Link>
+          {company.profile && <a href={company.profile} download>Download our company profile (PDF)</a>}
         </div>
         <div className="sheet">
           <div>Project photograph</div>

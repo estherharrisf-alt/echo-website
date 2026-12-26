@@ -12,6 +12,7 @@ import supervision from "./assets/photos/supervision.webp";
 import team from "./assets/photos/team.webp";
 import hardHat from "./assets/photos/hard-hat.webp";
 import { company } from "./company";
+import { isIndexable } from "./lib/site-mode";
 
 export { company };
 
@@ -28,14 +29,23 @@ export const photos = {
 } as const;
 export type PhotoId = keyof typeof photos;
 
-export const nav = [
-  ["/services", "Services"],
-  ["/projects", "Projects"],
-  ["/building-cost-calculator", "Cost calculator"],
-  ["/solar-inverter-calculator", "Solar calculator"],
-  ["/health-safety", "Health & safety"],
-  ["/about", "About"],
-] as const;
+/**
+ * Pages waiting for Echo are shown (and marked) in preview, and hidden on the live site.
+ */
+export const showClearing = () => company.clearingConfirmed || !isIndexable();
+export const showLeadership = () => company.leaders.length > 0 || !isIndexable();
+
+export type NavItem = { href: string; label: string; /** Left out of the wide-screen menu; still in the phone menu and footer. */ minor?: boolean };
+export const getNav = (): NavItem[] => [
+  { href: "/services", label: "Construction" },
+  ...(showClearing() ? [{ href: "/clearing-forwarding", label: "Clearing & forwarding" }] : []),
+  { href: "/projects", label: "Projects" },
+  { href: "/building-cost-calculator", label: "Cost calculator" },
+  { href: "/solar-inverter-calculator", label: "Solar calculator" },
+  { href: "/about", label: "About" },
+  ...(showLeadership() ? [{ href: "/leadership", label: "Leadership", minor: true }] : []),
+  { href: "/health-safety", label: "Health & safety", minor: true },
+];
 
 export const services: { photo: PhotoId; title: string; short: string; fullTitle: string; full: string; type: string }[] = [
   { photo: "planning", type: "planning", title: "Project planning and estimating", short: "Work schedules, quantity take-offs, early cost estimates and construction method planning.", fullTitle: "Planning, scheduling and costing", full: "Construction schedules, technical methodology, quantity take-offs and cost planning documents for project delivery." },

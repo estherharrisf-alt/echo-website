@@ -1,10 +1,11 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { CostPreview } from "@/components/cost-calculator";
+import { PortArt } from "@/components/port-art";
 import { HeroScene } from "@/components/hero-scene";
 import { ServiceList } from "@/components/service-list";
-import { AskBand, Bars, Photo } from "@/components/ui";
-import { faq, projects, services } from "@/content";
+import { AskBand, Bars, Pending, Photo } from "@/components/ui";
+import { company, faq, projects, services, showClearing } from "@/content";
 import { scene } from "@/lib/scene";
 
 export const metadata: Metadata = { alternates: { canonical: "/" } };
@@ -33,6 +34,17 @@ export default function Home() {
           <div><Link className="btn line" href="/solar-inverter-calculator">Open the solar calculator</Link></div>
         </div>
       </section>
+      {showClearing() && (
+        <section className="split flip">
+          <div className="pad">
+            <h2>Goods on the way to Liberia?</h2>
+            <p className="lead">Our clearing and forwarding service handles the documents, duties and transport, from arrival to delivery.</p>
+            {!company.clearingConfirmed && <Pending>Echo to confirm this service. Hidden on the live site until then.</Pending>}
+            <div><Link className="btn line" href="/clearing-forwarding">How clearing works</Link></div>
+          </div>
+          <PortArt />
+        </section>
+      )}
       <section className="split navy">
         <Photo id="team" sizes="(max-width: 860px) 100vw, 50vw" />
         <div className="pad">

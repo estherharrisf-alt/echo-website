@@ -6,7 +6,7 @@ Public website for Echo Group of Companies, a construction and engineering compa
 
 | To change | Edit |
 |---|---|
-| Phone, WhatsApp, email, address, Facebook, optional staff login link | `src/company.ts` |
+| Phone, WhatsApp, email, address, Facebook, leaders, company profile, optional staff login link | `src/company.ts` |
 | Services, questions, menu, photographs, finished projects | `src/content.ts` |
 | Building sizes, prices and locations in the cost calculator | `src/lib/cost.ts` |
 | Logo | `src/components/logo.tsx` |
@@ -36,6 +36,15 @@ npm run check:launch   # lists what still blocks a public launch
 5. The public web address in `NEXT_PUBLIC_SITE_URL`.
 
 Then set `SITE_MODE=live` and redeploy. Until then the site is hidden from search engines, and the quote form tells visitors that nothing was sent.
+
+### Pages waiting for Echo
+
+Clearing and forwarding, Leadership, the company profile download and the words "Liberian-owned" are marked with a draft note in preview and hidden when `SITE_MODE=live`, until their values in `src/company.ts` are filled in. Launch does not depend on them.
+
+- **Leaders:** put each photograph in `public/leaders/`, then add the person to `leaders`. Get their agreement first.
+- **Company profile:** add the PDF to `public/`, then set `profile` to its path.
+- **WhatsApp:** once `whatsapp` is set, visitors can send their enquiry there with the text already typed.
+- **Google:** after connecting the domain, add the site to Google Search Console and put its code in `GOOGLE_SITE_VERIFICATION`. A Google Maps listing is a separate Google Business Profile that Echo must own and verify.
 
 ## Photographs and typeface
 

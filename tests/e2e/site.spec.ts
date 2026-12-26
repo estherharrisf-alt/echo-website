@@ -1,7 +1,7 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test } from "@playwright/test";
 
-const PAGES = ["/", "/services", "/projects", "/about", "/health-safety", "/building-cost-calculator", "/solar-inverter-calculator", "/contact"];
+const PAGES = ["/", "/services", "/clearing-forwarding", "/leadership", "/projects", "/about", "/health-safety", "/building-cost-calculator", "/solar-inverter-calculator", "/contact"];
 
 for (const path of PAGES) {
   test(`${path} loads, is accessible and fits every width`, async ({ page }) => {
@@ -10,7 +10,7 @@ for (const path of PAGES) {
     page.on("console", (m) => { if (m.type() === "error") errors.push(m.text()); });
     expect((await page.goto(path))?.status()).toBe(200);
     await expect(page.locator("h1")).toHaveCount(1);
-    for (const width of [1440, 1024, 768, 390, 320]) {
+    for (const width of [1440, 1121, 1024, 768, 390, 320]) {
       await page.setViewportSize({ width, height: 900 });
       expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth), `${width}px`).toBeLessThanOrEqual(0);
     }
@@ -31,9 +31,9 @@ test("homepage estimate carries through to the quote form", async ({ page }) => 
   await page.getByLabel("Fence and gate, allowance in USD").fill("1000");
   await page.getByLabel("Where will you build?").selectOption("Gbarnga (Bong)");
   await page.getByRole("link", { name: "Send this with a quote request" }).click();
-  await expect(page.getByLabel("Project type")).toHaveValue("building");
-  await expect(page.getByLabel("Project location")).toHaveValue("Gbarnga (Bong)");
-  await expect(page.getByLabel("What you want to build")).toHaveValue(/Duplex, 3 bedrooms, premium.*\$153,570 to \$230,900.*Fence and gate \(\$1,000\)/s);
+  await expect(page.getByLabel("What is it about?")).toHaveValue("building");
+  await expect(page.getByLabel("Project or delivery location")).toHaveValue("Gbarnga (Bong)");
+  await expect(page.getByLabel("What you need")).toHaveValue(/Duplex, 3 bedrooms, premium.*\$153,570 to \$230,900.*Fence and gate \(\$1,000\)/s);
 });
 
 test("own prices change the estimate and can be restored", async ({ page }) => {
@@ -66,11 +66,11 @@ test("quote form explains mistakes, keeps answers and never claims a send that d
   await page.getByLabel("Your name").fill("Test Person");
   await page.getByLabel("Email").fill("test@example.com");
   await page.getByLabel("Phone or WhatsApp").fill("+231 555");
-  await page.getByLabel("What you want to build").fill("A drain");
+  await page.getByLabel("What you need").fill("A drain");
   await page.getByRole("button", { name: "Send project details" }).click();
   await expect(page.getByRole("alert").filter({ hasText: "very quick" })).toBeVisible();
   await expect(page.getByLabel("Your name")).toHaveValue("Test Person");
-  await expect(page.getByLabel("Project type")).toHaveValue("civil");
+  await expect(page.getByLabel("What is it about?")).toHaveValue("civil");
   await page.waitForTimeout(2600);
   await page.getByRole("button", { name: "Send project details" }).click();
   await expect(page.getByRole("heading", { name: "Your enquiry was not sent" })).toBeVisible();
@@ -95,4 +95,12 @@ test("preview is hidden from search engines and unknown pages say so", async ({ 
   expect(await (await request.get("/robots.txt")).text()).toContain("Disallow: /");
   expect((await page.goto("/nothing-here"))?.status()).toBe(404);
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("We can’t find that page");
+});
+
+test("a shipment enquiry opens the form ready for clearing", async ({ page }) => {
+  await page.goto("/clearing-forwarding");
+  await expect(page.getByText("Draft note: Echo to confirm")).toBeVisible();
+  await page.getByRole("link", { name: "Ask about a shipment" }).click();
+  await expect(page.getByLabel("What is it about?")).toHaveValue("clearing");
+  await expect(page.getByLabel("What you need")).toHaveValue(/Vessel or flight/);
 });

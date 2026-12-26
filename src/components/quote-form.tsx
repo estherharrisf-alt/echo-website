@@ -2,10 +2,10 @@
 
 import { startTransition, useActionState, useEffect, useRef, useState, type FormEvent } from "react";
 import { sendEnquiry, type FormState } from "@/app/actions";
-import { FIELDS, PROJECT_TYPES, readValues, validate, type Errors, type Values } from "@/lib/enquiry";
+import { FIELDS, readValues, whatsappLink, validate, type Errors, type Values } from "@/lib/enquiry";
 import { ELAPSED, HONEYPOT } from "@/lib/spam";
 
-export function QuoteForm({ prefill }: { prefill: Values }) {
+export function QuoteForm({ prefill, types, whatsapp }: { prefill: Values; types: [string, string][]; whatsapp: string | null }) {
   const [state, send, pending] = useActionState<FormState, FormData>(sendEnquiry, { status: "idle" });
   const [checked, setChecked] = useState<Errors | null>(null);
   const opened = useRef(0);
@@ -14,10 +14,12 @@ export function QuoteForm({ prefill }: { prefill: Values }) {
   useEffect(() => { if (state.status === "accepted") done.current?.focus(); }, [state]);
 
   if (state.status === "accepted") {
+    const chat = whatsapp && state.values.message ? whatsappLink(whatsapp, state.values) : null;
     return (
       <div className="done" ref={done} tabIndex={-1}>
-        <h2 style={{ fontSize: 30 }}>{state.delivered ? "Thank you. Your enquiry is on its way." : "Your enquiry was not sent"}</h2>
-        <p>{state.delivered ? "The Echo team will reply using the contact details you gave." : "This form is not connected to an Echo inbox yet. Please contact Echo through Facebook for now."}</p>
+        <h2 style={{ fontSize: 30 }}>{state.delivered ? "Thank you. Your enquiry is on its way." : chat ? "One more step: send it on WhatsApp" : "Your enquiry was not sent"}</h2>
+        <p>{state.delivered ? "The Echo team will reply using the contact details you gave." : chat ? "Your enquiry has not been sent yet. The button opens WhatsApp with it already typed." : "This form is not connected to an Echo inbox yet. Please contact Echo through Facebook for now."}</p>
+        {chat && <div><a className="btn" href={chat} target="_blank" rel="noopener">{state.delivered ? "Send a copy on WhatsApp" : "Open WhatsApp"}</a></div>}
       </div>
     );
   }
@@ -47,7 +49,7 @@ export function QuoteForm({ prefill }: { prefill: Values }) {
             <div key={f.name} className={f.kind === "area" ? "w" : undefined}>
               <label htmlFor={f.name}>{f.label}{f.error ? "" : " (optional)"}</label>
               {f.kind === "area" ? <textarea {...common} />
-                : f.kind === "select" ? <select {...select}><option value="">Choose one</option>{Object.entries(PROJECT_TYPES).map(([k, v]) => <option key={k} value={k}>{v}</option>)}</select>
+                : f.kind === "select" ? <select {...select}><option value="">Choose one</option>{types.map(([k, v]) => <option key={k} value={k}>{v}</option>)}</select>
                 : <input {...select} type={f.kind} maxLength={maxLength} placeholder={placeholder} />}
               {error && <p className="err" id={`${f.name}-error`}>{error}</p>}
             </div>

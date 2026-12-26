@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { estimate, parseChoice, withType, DEFAULT_CHOICE } from "@/lib/cost";
 import { deliver, deliveryProblems } from "@/lib/deliver";
-import { buildEmail, quoteLink, validate } from "@/lib/enquiry";
+import { buildEmail, quoteLink, validate, whatsappLink } from "@/lib/enquiry";
 import { getSiteUrl, isIndexable } from "@/lib/site-mode";
 import { defaultAssumptions, EXAMPLE, sizeSystem } from "@/lib/solar";
 import { isRateLimited, isTooFast } from "@/lib/spam";
@@ -47,6 +47,11 @@ describe("enquiries", () => {
     expect(buildEmail({ ...good, name: "A\r\nBcc: x@example.com" }).subject).toBe("Website enquiry: Civil works, A Bcc: x@example.com");
   });
   it("builds links safely", () => expect(quoteLink({ type: "civil", message: "a&b=c" })).toBe("/contact?type=civil&message=a%26b%3Dc"));
+  it("opens WhatsApp with the enquiry typed", () => {
+    const url = new URL(whatsappLink("+231 (0) 555-01", good));
+    expect(url.pathname).toBe("/231055501");
+    expect(url.searchParams.get("text")).toContain("What you need, and when:\nA drain");
+  });
   it("does not claim to send when sending is off or incomplete", async () => {
     expect(await deliver(good, {})).toBe(false);
     await expect(deliver(good, { FORM_DELIVERY: "resend" })).rejects.toThrow("RESEND_API_KEY");

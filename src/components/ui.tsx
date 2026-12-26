@@ -3,6 +3,7 @@ import Link from "next/link";
 import type { ReactNode } from "react";
 import { photos, type PhotoId } from "@/content";
 import { quoteLink } from "@/lib/enquiry";
+import { isIndexable } from "@/lib/site-mode";
 
 export function Photo({ id, sizes, eager = false }: { id: PhotoId; sizes: string; eager?: boolean }) {
   const { src, alt } = photos[id];
@@ -18,16 +19,22 @@ export function Bars({ light = false }: { light?: boolean }) {
   );
 }
 
-export function PageHead({ title, children, photo }: { title: string; children: ReactNode; photo?: PhotoId }) {
+export function PageHead({ title, children, photo, art }: { title: string; children: ReactNode; photo?: PhotoId; art?: ReactNode }) {
   return (
-    <section className={photo ? "ph" : "ph solo"}>
+    <section className={photo || art ? "ph" : "ph solo"}>
       <div>
         <h1>{title}</h1>
         <p className="lead">{children}</p>
       </div>
       {photo && <Photo id={photo} sizes="(max-width: 860px) 100vw, 47vw" eager />}
+      {art}
     </section>
   );
+}
+
+/** Marks something Echo still has to supply or confirm. Shown in preview only. */
+export function Pending({ children }: { children: ReactNode }) {
+  return isIndexable() ? null : <p className="todo">Draft note: {children}</p>;
 }
 
 const choices = [["building", "A new building"], ["renovation", "A renovation"], ["civil", "Civil works"], ["planning", "Plans or an estimate"], ["supervision", "Site supervision"]] as const;
